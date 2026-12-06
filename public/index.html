@@ -1,353 +1,206 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Новогодний подарок 🎄</title>
-<style>
-    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
-    body {
-        min-height: 100vh;
-        background: linear-gradient(180deg, #0b1a2e 0%, #1b3a4b 50%, #2c5e6b 100%);
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
-        padding: 16px; overflow-x: hidden; position: relative;
-    }
-    .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-    .snowflake { position: absolute; color: #fff; animation: fall linear infinite; }
-    @keyframes fall { to { transform: translateY(100vh); } }
-
-    .card {
-        position: relative; z-index: 2;
-        background: rgba(255,255,255,0.08); backdrop-filter: blur(8px);
-        border: 1px solid rgba(255,255,255,0.2); border-radius: 32px;
-        padding: 24px 16px 32px; max-width: 720px; width: 100%;
-        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7);
-    }
-    h1 {
-        text-align: center; color: #fff; font-size: clamp(1.5rem,5vw,2.4rem);
-        margin-bottom: 8px; text-shadow: 0 0 20px rgba(255,215,0,0.5); letter-spacing: 1px;
-    }
-    .subtitle {
-        text-align: center; color: #cfe8ff; font-size: clamp(0.85rem,2.5vw,1rem);
-        margin-bottom: 20px; opacity: 0.9;
-    }
-
-    .tree-wrap { position: relative; display: flex; justify-content: center; margin-bottom: 20px; }
-    .tree { position: relative; width: 320px; height: 380px; }
-    .tier {
-        position: absolute; left: 50%; transform: translateX(-50%);
-        width: 0; height: 0; border-left: solid transparent; border-right: solid transparent;
-    }
-    .tier1 { bottom: 0; border-left-width: 160px; border-right-width: 160px; border-bottom: 170px solid #1e6b3a; filter: drop-shadow(0 0 8px rgba(0,255,100,0.2)); }
-    .tier2 { bottom: 90px; border-left-width: 125px; border-right-width: 125px; border-bottom: 140px solid #228b44; filter: drop-shadow(0 0 8px rgba(0,255,100,0.2)); }
-    .tier3 { bottom: 180px; border-left-width: 90px; border-right-width: 90px; border-bottom: 110px solid #26a04f; filter: drop-shadow(0 0 8px rgba(0,255,100,0.2)); }
-    .star {
-        position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
-        font-size: 38px; z-index: 5; filter: drop-shadow(0 0 12px gold);
-        animation: starPulse 2s ease-in-out infinite;
-    }
-    @keyframes starPulse { 0%,100%{transform:translateX(-50%) scale(1)} 50%{transform:translateX(-50%) scale(1.15)} }
-
-    .balls-container { position: absolute; inset: 0; z-index: 3; }
-    .ball {
-        position: absolute; width: 56px; height: 56px; border-radius: 50%;
-        cursor: pointer; display: flex; align-items: center; justify-content: center;
-        font-weight: 700; font-size: 1.1rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.6);
-        box-shadow: inset -6px -6px 12px rgba(0,0,0,0.3), inset 4px 4px 8px rgba(255,255,255,0.3), 0 6px 16px rgba(0,0,0,0.4);
-        transition: transform 0.2s, box-shadow 0.2s;
-        animation: ballFloat 3s ease-in-out infinite;
-        border: 2px solid rgba(255,255,255,0.4); will-change: transform;
-    }
-    .ball::after {
-        content: ''; position: absolute; top: 8px; left: 12px;
-        width: 14px; height: 10px; background: rgba(255,255,255,0.55);
-        border-radius: 50%; transform: rotate(-25deg); filter: blur(1px);
-    }
-    .ball:hover:not(.opened) {
-        transform: scale(1.15);
-        box-shadow: inset -6px -6px 12px rgba(0,0,0,0.3), inset 4px 4px 8px rgba(255,255,255,0.4), 0 0 24px 6px rgba(255,230,100,0.6);
-        z-index: 10;
-    }
-    .ball.opened { cursor: default; opacity: 0.75; animation: none; filter: grayscale(0.3); transform: scale(0.92); }
-    .ball.disabled { pointer-events: none; }
-    .ball.loading { pointer-events: none; opacity: 0.5; }
-    .b1{top:100px;left:20px;background:radial-gradient(circle at 35%
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новогодний подарок 🎄</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0b1a2e 0%, #1b3a4b 50%, #2c5e6b 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            padding: 16px; overflow-x: hidden; position: relative;
+        }
+        .snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .snowflake { position: absolute; color: #fff; font-size: 1.2em; opacity: 0.7; animation: fall linear infinite; }
+        @keyframes fall { to { transform: translateY(100vh); } }
+        .card {
+            position: relative; z-index: 2; background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 32px; padding: 24px 16px 32px;
+            max-width: 720px; width: 100%; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+        h1 { text-align: center; color: #fff; font-size: clamp(1.5rem, 5vw, 2.4rem); margin-bottom: 8px; text-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+        .subtitle { text-align: center; color: #cfe8ff; font-size: clamp(0.85rem, 2.5vw, 1rem); margin-bottom: 20px; opacity: 0.9; }
+        .tree-wrap { position: relative; display: flex; justify-content: center; margin-bottom: 20px; }
+        .tree { position: relative; width: 320px; height: 380px; }
+        .tier { position: absolute; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: solid transparent; border-right: solid transparent; }
+        .tier1 { bottom: 0; border-left-width: 160px; border-right-width: 160px; border-bottom: 170px solid #1e6b3a; }
+        .tier2 { bottom: 90px; border-left-width: 125px; border-right-width: 125px; border-bottom: 140px solid #228b44; }
+        .tier3 { bottom: 180px; border-left-width: 90px; border-right-width: 90px; border-bottom: 110px solid #26a04f; }
+        .star { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 38px; z-index: 5; filter: drop-shadow(0 0 12px gold); animation: starPulse 2s ease-in-out infinite; }
+        @keyframes starPulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.15); } }
+        .balls-container { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; }
+        .ball {
+            position: absolute; width: 56px; height: 56px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; color: #fff;
+            box-shadow: inset -6px -6px 12px rgba(0,0,0,0.3), inset 4px 4px 8px rgba(255,255,255,0.3), 0 6px 16px rgba(0,0,0,0.4);
+            transition: transform 0.2s, box-shadow 0.2s; animation: ballFloat 3s ease-in-out infinite; border: 2px solid rgba(255,255,255,0.4);
+        }
+        .ball:hover:not(.opened) { transform: scale(1.15); box-shadow: 0 0 24px 6px rgba(255, 230, 100, 0.6); z-index: 10; }
+        .ball.opened { cursor: default; opacity: 0.5; animation: none; filter: grayscale(0.8); transform: scale(0.9); }
+        .ball.disabled { pointer-events: none; }
+        .b1 { top: 100px; left: 20px; background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b); }
+        .b2 { top: 55px; left: 200px; background: radial-gradient(circle at 35% 30%, #feca57, #e67e22); }
+        .b3 { top: 150px; left: 240px; background: radial-gradient(circle at 35% 30%, #48dbfb, #0984e3); }
+        .b4 { top: 200px; left: 30px; background: radial-gradient(circle at 35% 30%, #ff9ff3, #c44569); }
+        .b5 { top: 120px; left: 130px; background: radial-gradient(circle at 35% 30%, #1dd1a1, #0a8f6e); }
+        .b6 { top: 210px; left: 220px; background:
 
 
-30%,#ff6b6b,#c0392b);animation-delay:0s}
-    .b2{top:55px;left:200px;background:radial-gradient(circle at 35% 30%,#feca57,#e67e22);animation-delay:.3s}
-    .b3{top:150px;left:240px;background:radial-gradient(circle at 35% 30%,#48dbfb,#0984e3);animation-delay:.6s}
-    .b4{top:200px;left:30px;background:radial-gradient(circle at 35% 30%,#ff9ff3,#c44569);animation-delay:.9s}
-    .b5{top:120px;left:130px;background:radial-gradient(circle at 35% 30%,#1dd1a1,#0a8f6e);animation-delay:1.2s}
-    .b6{top:210px;left:220px;background:radial-gradient(circle at 35% 30%,#a29bfe,#6c5ce7);animation-delay:.2s}
-    .b7{top:270px;left:60px;background:radial-gradient(circle at 35% 30%,#ffeaa7,#d4a017);animation-delay:.5s}
-    .b8{top:280px;left:190px;background:radial-gradient(circle at 35% 30%,#fd79a8,#b71540);animation-delay:.8s}
-    .b9{top:330px;left:40px;background:radial-gradient(circle at 35% 30%,#55efc4,#008f7a);animation-delay:1.1s}
-    .b10{top:340px;left:200px;background:radial-gradient(circle at 35% 30%,#dfe6e9,#7f8c8d);animation-delay:1.4s}
-    @keyframes ballFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-
-    .result { margin-top: 10px; text-align: center; min-height: 90px; display: flex; align-items: center; justify-content: center; }
-    .result-text {
-        color: #fff; font-size: clamp(1rem,3.5vw,1.3rem); font-weight: 600; line-height: 1.4;
-        padding: 12px 20px; background: rgba(255,255,255,0.12); border-radius: 18px;
-        border: 1px solid rgba(255,255,255,0.25); max-width: 95%; backdrop-filter: blur(4px);
-        animation: popIn 0.4s ease;
-    }
-    .result-text .prize { color: #ffe066; text-shadow: 0 0 10px rgba(255,215,0,0.6); }
-    .result-text .small { display: block; font-size: 0.85em; font-weight: 400; color: #cfe8ff; margin-top: 4px; }
-    @keyframes popIn { 0%{transform:scale(0.8);opacity:0} 100%{transform:scale(1);opacity:1} }
-
-    .modal-overlay {
-        position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
-        display: flex; align-items: center; justify-content: center; z-index: 100;
-        opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 20px;
-    }
-    .modal-overlay.active { opacity: 1; pointer-events: auto; }
-    .modal {
-        background: linear-gradient(160deg,#1b3a4b,#0b1a2e);
-        border: 2px solid rgba(255,255,255,0.2); border-radius: 32px;
-        padding: 32px 24px; max-width: 420px; width: 100%; text-align: center;
-        box-shadow: 0 0 60px rgba(255,200,0,0.3), 0 25px 50px -12px rgba(0,0,0,0.8);
-        transform: scale(0.85); transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
-    }
-    .modal-overlay.active .modal { transform: scale(1); }
-    .modal-icon { font-size: 64px; margin-bottom: 12px; display: block; animation: popIn 0.5s ease; }
-    .modal h2 { color: #fff; font-size: 1.5rem; margin-bottom: 10px; }
-    .modal .prize-text { color: #ffe066; font-size: 1.2rem; font-weight: 700; margin: 12px 0 6px; line-height: 1.4; text-shadow: 0 0 12px rgba(255,215,0,0.5); }
-    .modal .note { color: #b0d4e8; font-size: 0.88rem; margin-top: 8px; line-height: 1.4; }
-    .modal button {
-        margin-top: 22px; padding: 14px 36px; border-radius: 50px; border: none;
-        background: linear-gradient(135deg,#ffd700,#ffaa00); color: #0b1a2e;
-        font-size: 1.1rem; font-weight: 700; cursor: pointer;
-        box-shadow: 0 8px 24px rgba(255,200,0,0.4); transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .modal button:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 12px 32px rgba(255,200,0,0.6); }
-
-    .error-screen {
-        position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-        background: #0b1a2e; z-index: 200; padding: 20px;
-    }
-    .error-screen.show { display: flex; }
-    .error-box {
-        background: #1b3a4b; border: 2px solid #ff6b6b; border-radius: 28px;
-        padding: 32px 24px; max-width: 380px; text-align: center; color: #fff;
-    }
-    .error-box h2 { margin-bottom: 8px; font-size: 1.4rem; }
-    .error-box p { color:
-
-
-#cfe8ff; font-size: 0.95rem; }
-
-    max-width: 480px {
-        .tree { width: 260px; height: 320px; }
-        .tier1 { border-left-width: 130px; border-right-width: 130px; border-bottom: 140px solid #1e6b3a; }
-        .tier2 { bottom: 75px; border-left-width: 100px; border-right-width: 100px; border-bottom: 115px solid #228b44; }
-        .tier3 { bottom: 150px; border-left-width: 72px; border-right-width: 72px; border-bottom: 90px solid #26a04f; }
-        .star { font-size: 30px; top: -10px; }
-        .ball { width: 46px; height: 46px; font-size: 0.95rem; }
-        .b1{top:80px;left:10px} .b2{top:40px;left:160px} .b3{top:120px;left:200px}
-        .b4{top:165px;left:15px} .b5{top:100px;left:105px} .b6{top:175px;left:180px}
-        .b7{top:230px;left:45px} .b8{top:240px;left:150px} .b9{top:285px;left:25px} .b10{top:290px;left:170px}
-        .card { padding: 18px 10px 24px; border-radius: 24px; }
-    }
-</style>
+radial-gradient(circle at 35% 30%, #a29bfe, #6c5ce7); }
+        .b7 { top: 270px; left: 60px; background: radial-gradient(circle at 35% 30%, #ffeaa7, #d4a017); }
+        .b8 { top: 280px; left: 190px; background: radial-gradient(circle at 35% 30%, #fd79a8, #b71540); }
+        .b9 { top: 330px; left: 40px; background: radial-gradient(circle at 35% 30%, #55efc4, #008f7a); }
+        .b10 { top: 340px; left: 200px; background: radial-gradient(circle at 35% 30%, #dfe6e9, #7f8c8d); }
+        @keyframes ballFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .result { margin-top: 10px; text-align: center; min-height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .result-text { color: #fff; font-size: clamp(1rem, 3.5vw, 1.3rem); font-weight: 600; padding: 12px 20px; background: rgba(255, 255, 255, 0.12); border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.25); animation: popIn 0.4s ease; }
+        .result-text .prize { color: #ffe066; text-shadow: 0 0 10px rgba(255, 215, 0, 0.6); }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal { background: linear-gradient(160deg, #1b3a4b, #0b1a2e); border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 32px; padding: 32px 24px; max-width: 420px; width: 100%; text-align: center; transform: scale(0.85); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .modal-overlay.active .modal { transform: scale(1); }
+        .modal-icon { font-size: 64px; margin-bottom: 12px; display: block; }
+        .modal h2 { color: #fff; font-size: 1.5rem; margin-bottom: 10px; }
+        .modal .prize-text { color: #ffe066; font-size: 1.2rem; font-weight: 700; margin: 12px 0 6px; }
+        .modal .note { color: #b0d4e8; font-size: 0.88rem; }
+        .modal button { margin-top: 22px; padding: 14px 36px; border-radius: 50px; border: none; background: linear-gradient(135deg, #ffd700, #ffaa00); color: #0b1a2e; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+        max-width: 480px {
+            .tree { width: 260px; height: 320px; } .tier1 { border-left-width: 130px; border-right-width: 130px; border-bottom: 140px solid #1e6b3a; }
+            .tier2 { bottom: 75px; border-left-width: 100px; border-right-width: 100px; border-bottom: 115px solid #228b44; }
+            .tier3 { bottom: 150px; border-left-width: 72px; border-right-width: 72px; border-bottom: 90px solid #26a04f; }
+            .star { font-size: 30px; top: -10px; } .ball { width: 46px; height: 46px; font-size: 0.95rem; }
+            .b1{top:80px;left:10px} .b2{top:40px;left:160px} .b3{top:120px;left:200px} .b4{top:165px;left:15px} .b5{top:100px;left:105px} .b6{top:175px;left:180px} .b7{top:230px;left:45px} .b8{top:240px;left:150px} .b9{top:285px;left:25px} .b10{top:290px;left:170px}
+            .card { padding: 18px 10px 24px; border-radius: 24px; }
+        }
+    </style>
 </head>
 <body>
+    <div class="snow" id="snow"></div>
+    <div class="card">
+        <h1>🎄 Новогодний сюрприз 🎄</h1>
+        <p class="subtitle">Выберите один шарик — внутри вас ждёт подарок!</p>
+        <div class="tree-wrap">
+            <div class="tree">
+                <div class="star">⭐</div>
+                <div class="tier tier1"></div><div class="tier tier2"></div><div class="tier tier3"></div>
+                <div class="balls-container" id="ballsContainer"></div>
+            </div>
+        </div>
+        <div class="result"><div class="result-text" id="resultText">Нажмите на любой шар 🎁</div></div>
+    </div>
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <span class="modal-icon"
 
-<div class="snow" id="snow"></div>
 
-<div class="card">
-    <h1>🎄 Новогодний сюрприз 🎄</h1>
-    <p class="subtitle">Выберите один шарик — внутри вас ждёт подарок!</p>
-    <div class="tree-wrap">
-        <div class="tree">
-            <div class="star">⭐</div>
-            <div class="tier tier1"></div>
-            <div class="tier tier2"></div>
-            <div class="tier tier3"></div>
-            <div class="balls-container" id="ballsContainer"></div>
+id="modalIcon">🎁</span>
+            <h2>Поздравляем!</h2>
+            <p class="prize-text" id="modalPrize"></p>
+            <p class="note" id="modalNote"></p>
+            <button id="modalClose">Супер! 🎉</button>
         </div>
     </div>
-    <div class="result">
-        <div class="result-text" id="resultText">Нажмите на любой шар 🎁</div>
-    </div>
-</div>
-
-<div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-        <span class="modal-icon" id="modalIcon">🎁</span>
-        <h2 id="modalTitle">Поздравляем!</h2>
-        <p class="prize-text" id="modalPrize"></p>
-        <p class="note" id="modalNote"></p>
-        <button id="modalClose">Супер! 🎉</button>
-    </div>
-</div>
-
-<div class="error-screen" id="errorScreen">
-    <div class="error-box">
-        <h2>😔 Ссылка недействительна</h2>
-        <p>Пожалуйста, запросите новую персональную ссылку у администратора.</p>
-    </div>
-</div>
 
 <script>
 (function() {
-    // Достаём токен из URL: /gift/abc123
-    const parts = location.pathname.split('/');
-    const TOKEN = parts[parts.length - 1];
+    const PRIZES = {
+        1: { text: 'Скидка 15% на следующее посещение', icon: '💸', weight: 100 },
+        2: { text: 'Подарок: крем для рук', icon: '🧴', weight: 100 },
+        3: { text: 'Подарок: патчи для глаз', icon: '👁️', weight: 100 },
+        4: { text: 'Скидка 10% на следующее посещение', icon: '💸', weight: 100 },
+        5: { text: 'Скидка 20% на следующее посещение', icon: '💸', weight: 100 },
+        6: { text: '1 бесплатный сложный дизайн', icon: '💅', weight: 100 },
+        7: { text: 'Сертификат на скидку 500₽ 🎉', icon: '🎟️', weight: 15, note: 'Действует с 1 января по 31 января' },
+        8: { text: 'Подарок: крем для рук', icon: '🧴', weight: 100 },
+        9: { text: 'Подарок: патчи для глаз', icon: '👁️', weight: 100 },
+        10: { text: 'Небольшой подарок', icon: '🎁', weight: 12, note: 'Приятный сюрприз!' }
+    };
+    const STORAGE_KEY = 'ny_gift_choice_final';
     const TOTAL_BALLS = 10;
 
-    let isAnimating = false;
-    let alreadyChosen = false;
-
-    // === API ===
-    async function apiState() {
-        const r = await fetch(`/api/state/${TOKEN}`);
-        if (!r.ok) throw new Error('bad link');
-        return r.json();
-    }
-    async function apiOpen(ball) {
-        const r = await fetch(`/api/open/${TOKEN}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ball })
-        });
-        const data = await r.json();
-        if (!r.ok) {
-            const err = new Error(data.error || 'error');
-            err.data = data;
-            throw err;
+    function pickWeightedPrize() {
+        const entries = Object.entries(PRIZES);
+        const totalWeight = entries.reduce((sum, [, p]) => sum + p.weight, 0);
+        let rand = Math.random() * totalWeight;
+        for (const [num, prize] of entries) {
+            if (rand < prize.weight) return Number(num);
+            rand -= prize.weight;
         }
-        return data;
+        return 1;
     }
 
-    // === РЕНДЕР ===
     function renderBalls() {
-        const c = document.getElementById('ballsContainer');
-        c.innerHTML = '';
+        const container = document.getElementById('ballsContainer');
         for (let i = 1; i <= TOTAL_BALLS; i++) {
-            const b = document.createElement('div');
-            b.className = `ball b${i}`;
-            b.dataset.ball = i;
-            b.textContent = i;
-            b.addEventListener('click', () => onBallClick(i));
-            c.appendChild(b);
+            const ball = document.createElement('div');
+            ball.className = `ball b${i}`;
+            ball.dataset.ball = i;
+            ball.textContent = i;
+            ball.addEventListener('click', () => onBallClick(i));
+            container.appendChild(ball);
         }
     }
 
-    function lockAllBalls(openedBallNum) {
+    function onBallClick(ballNumber) {
+        if (localStorage.getItem(STORAGE_KEY)) return;
+        const prizeNumber = pickWeightedPrize();
+        const prize = PRIZES[prizeNumber];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ball: ballNumber, prize: prizeNumber }));
+
+        document.querySelector(`.ball[data-ball="${ballNumber}"]`).classList.add('opened');
         document.querySelectorAll('.ball').forEach(el => {
-            const n = Number(el.dataset.ball);
-            if (n === openedBallNum) {
-                el.classList.add('opened', 'disabled');
-            } else {
-                el.classList.add('disabled');
-            }
+            if (Number(el.dataset.ball) !== ballNumber) el.classList.add('disabled');
         });
-    }
 
-    function showPrizeInResult(prize) {
-        const rt = document.getElementById('resultText');
-        rt.innerHTML = `
-            <span class="prize">${prize.icon} ${prize.text}</span>
-            ${prize.note ? `<span class="small">${prize.note}</span>` : ''}
-        `;
-    }
+        const resultText = document.getElementById('resultText');
+        resultText.innerHTML = `<span class="prize">${prize.icon} ${prize.text}</span>`;
 
-    // === ЛОГИКА КЛИКА ===
-
-
-async function onBallClick(ballNumber) {
-        if (isAnimating || alreadyChosen) return;
-        isAnimating = true;
-
-        // Визуальный отклик
-        document.querySelectorAll('.ball').forEach(el => el.classList.add('loading'));
-
-        try {
-            const data = await apiOpen(ballNumber);
-            alreadyChosen = true;
-
-            const ballEl = document.querySelector(`.ball[data-ball="${ballNumber}"]`);
-            if (ballEl) ballEl.classList.add('opened');
-
-            lockAllBalls(ballNumber);
-            showPrizeInResult(data.prize);
-
-            setTimeout(() => showModal(data.prize, 'Поздравляем!'), 350);
-        } catch (e) {
-            // Если сервер вернул 409 — уже выбран
-            if (e.data && e.data.prize) {
-                alreadyChosen = true;
-                lockAllBalls(e.data.ball);
-                showPrizeInResult(e.data.prize);
-                setTimeout(() => showModal(e.data.prize, 'Ваш подарок уже выбран'), 200);
-            } else {
-                alert('Ошибка соединения. Попробуйте ещё раз.');
-                document.querySelectorAll('.ball').forEach(el => el.classList.remove('loading'));
-                isAnimating = false;
-            }
-        }
-    }
-
-    // === МОДАЛКА ===
-    function showModal(prize, title) {
         document.getElementById('modalIcon').textContent = prize.icon;
-        document.getElementById('modalTitle').textContent = title;
         document.getElementById('modalPrize').textContent = prize.text;
-        const n = document.getElementById('modalNote');
-        if (prize.note) { n.textContent = prize.note; n.style.display = 'block'; }
-        else n.style.display = 'none';
-        document.getElementById('modalOverlay').classList.add('active');
+        const noteEl = document.getElementById('modalNote');
+        if (prize.note) { noteEl.textContent = prize.note; noteEl.style.display = 'block'; } else { noteEl.style.display = 'none'; }
+        
+        setTimeout(() => document.getElementById('modalOverlay').classList.add('active'), 350);
     }
 
-    function closeModal() {
-        document.getElementById('modalOverlay').classList.remove('active');
-        isAnimating = false;
-    }
-
-    // === СНЕГ ===
-    function createSnow() {
-        const c = document.getElementById('snow');
-        for (let i = 0; i < 40; i++) {
-            const f = document.createElement('div');
-            f.className = 'snowflake';
-            f.textContent = ['❄','❅','❆','•','✻'][Math.floor(Math.random()*5)];
-            f.style.left = Math.random()*100 + '%';
-            f.style.fontSize = (0.6 + Math.random()*1.2) + 'em';
-            f.style.opacity = 0.3 + Math.random()*0.6;
-            f.style.animationDuration = (6 + Math.random()*10) + 's';
-            f.style.animationDelay = (Math.random()*10) + 's';
-            c.appendChild(f);
-        }
-    }
-
-    // === СТАРТ ===
-    async function init() {
-        createSnow();
-        renderBalls();
-
-        try {
-            const state = await apiState();
-            if (state.alreadyChosen) {
-                alreadyChosen = true;
-                lockAllBalls(state.ball);
-                showPrizeInResult(state.prize);
-            }
-        } catch (e) {
-            // Невалидный токен — показываем экран ошибки
-            document.getElementById('errorScreen').classList.add('show');
-            document.querySelectorAll('.ball').forEach(el => el.classList.add('disabled'));
-        }
-
-        document.getElementById('modalClose').addEventListener('click', closeModal);
-        document.getElementById('modalOverlay').addEventListener('click', e => {
-            if (e.target === e.currentTarget) closeModal();
+    function restoreState() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        const data = JSON.parse(saved);
+        const prize = PRIZES[data.prize];
+        
+        document.querySelectorAll('.ball').forEach(el => {
+            if (Number(el.dataset.ball) === data.ball) el.classList.add('opened', 'disabled');
+            else el.classList.add('disabled');
         });
+        document.getElementById('resultText').innerHTML = `<span class="prize">${prize.icon} ${prize.text}</span>`;
     }
 
-    init();
+    function createSnow() {
+        const snowContainer = document.getElementById('snow');
+        for (let i = 0; i < 40; i++) {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+            flake.textContent = ['❄', '❅', '❆', '•', '✻'][Math.floor(Math.random() * 5)];
+            flake.style.left = Math.random() * 100 + '%';
+
+
+flake.style.fontSize = (0.6 + Math.random() * 1.2) + 'em';
+            flake.style.opacity = 0.3 + Math.random() * 0.6;
+            flake.style.animationDuration = (6 + Math.random() * 10) + 's';
+            flake.style.animationDelay = (Math.random() * 10) + 's';
+            snowContainer.appendChild(flake);
+        }
+    }
+
+    renderBalls();
+    restoreState();
+    createSnow();
+    document.getElementById('modalClose').addEventListener('click', () => document.getElementById('modalOverlay').classList.remove('active'));
 })();
 </script>
 </body>
