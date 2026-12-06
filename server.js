@@ -24,7 +24,7 @@ const PRIZES = {
     10: { text: 'Небольшой подарок', icon: '🎁', weight: 12, note: 'Приятный сюрприз!' }
 };
 
-// === БАЗА (простой JSON-файл) ===
+// === БАЗА ===
 function loadDB() {
     try {
         if (fs.existsSync(DB_FILE)) {
@@ -42,7 +42,7 @@ function saveDB(db) {
 
 // === ГЕНЕРАЦИЯ ТОКЕНА ===
 function makeToken() {
-    return crypto.randomBytes(12).toString('hex'); // например: a3f9c8e1b2d4...
+    return crypto.randomBytes(12).toString('hex');
 }
 
 // === ВЗВЕШЕННЫЙ ВЫБОР ===
@@ -58,7 +58,6 @@ function pickWeightedPrize() {
 }
 
 // === АДМИН: создать N клиентов ===
-// GET /admin/create?count=20
 app.get('/admin/create', (req, res) => {
     const count = Math.min(parseInt(req.query.count) || 10, 500);
     const db = loadDB();
@@ -80,8 +79,7 @@ app.get('/admin/create', (req, res) => {
     res.json({ created: created.length, links: created });
 });
 
-// === АДМИН: список всех клиентов и их выборов ===
-// GET /admin/list
+// === АДМИН: список всех клиентов ===
 app.get('/admin/list', (req, res) => {
     const db = loadDB();
     const list = Object.entries(db.clients).map(([token, data]) => ({
@@ -95,8 +93,7 @@ app.get('/admin/list', (req, res) => {
     res.json({ total: list.length, clients: list });
 });
 
-// === ПОЛУЧИТЬ СОСТОЯНИЕ КЛИЕНТА ПО ТОКЕНУ ===
-// GET /api/state/:token
+// === ПОЛУЧИТЬ СОСТОЯНИЕ КЛИЕНТА ===
 app.get('/api/state/:token', (req, res) => {
     const db = loadDB();
     const client = db.clients[req.params.token];
@@ -115,18 +112,17 @@ app.get('/api/state/:token', (req, res) => {
 });
 
 // === ОТКРЫТЬ ШАР ===
-// POST /api/open/:token  body: { ball: 1..10 }
 app.post('/api/open/:token', (req, res) => {
     const db = loadDB();
-    const client =
-
-
-db.clients[req.params.token];
+    const client = db.clients[req.params.token];
     if (!client) {
         return res.status(404).json({ error: 'Ссылка недействительна' });
     }
     if (client.chosenBall) {
-        const prize = PRIZES[client.prizeNumber];
+        const prize =
+
+
+PRIZES[client.prizeNumber];
         return res.status(409).json({
             error: 'Вы уже выбрали подарок',
             ball: client.chosenBall,
@@ -139,7 +135,6 @@ db.clients[req.params.token];
         return res.status(400).json({ error: 'Неверный номер шара' });
     }
 
-    // Определяем приз взвешенно на сервере (клиент не может подделать)
     const prizeNumber = pickWeightedPrize();
     const prize = PRIZES[prizeNumber];
 
@@ -155,15 +150,10 @@ db.clients[req.params.token];
 });
 
 // === КРАСИВЫЙ URL ДЛЯ КЛИЕНТА ===
-// GET /gift/:token -> отдаёт index.html
 app.get('/gift/:token', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => {
     console.log(`🎄 Сервер запущен: http://localhost:${PORT}`);
-    console.log(`📋 Создать 20 ссылок: http://localhost:${PORT}/admin/create?count=20`);
-    console.log(`📋 Список всех:       http://localhost:${PORT}/admin/list`);
 });
-
-
